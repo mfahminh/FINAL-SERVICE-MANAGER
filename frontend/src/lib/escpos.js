@@ -140,43 +140,75 @@ export function getSavedPrinterInfo() {
 
 export function clearSavedPrinter() { localStorage.removeItem(LS_KEY); }
 
-async function ensureConfigured(device) {
-  if (!device.opened) await device.open();
-  if (device.configuration === null) await device.selectConfiguration(1);
-  const cfg = device.configuration;
-  // Find printer interface (usually class 7) or first interface with out endpoint
-  let ifaceIndex = 0, epOut = null;
-  for (let i = 0; i < cfg.interfaces.length; i++) {
-    const iface = cfg.interfaces[i];
-    for (const alt of iface.alternates) {
-      const outEp = alt.endpoints.find((e) => e.direction === "out");
-      if (outEp) {
-        ifaceIndex = iface.interfaceNumber;
-        epOut = outEp;
-        break;
-      }
-    }
-    if (epOut) break;
+function usbAccessError(error) {
+  const message = error?.message || "";
+  if (error?.name === "SecurityError" || /access denied|permission denied/i.test(message)) {
+    return new Error(
+      "Akses printer USB ditolak. Tutup aplikasi lain yang memakai printer, cabut-pasang kabel USB, lalu pilih ulang printer. Jika tetap gagal, driver printer tidak mendukung WebUSB; gunakan Cetak Biasa atau driver USB yang kompatibel."
+    );
   }
-  if (!epOut) throw new Error("Printer USB tidak punya endpoint OUT");
-  try { await device.claimInterface(ifaceIndex); }
-  catch (e) {
-    // If already claimed by kernel driver on Windows/Mac it's usually fine, try alternate
-    console.warn("claimInterface:", e.message);
-  }
-  return epOut.endpointNumber;
+  return error;
 }
 
-export async function sendRaw(bytesData) {
+async function sendToDevice(device, bytesData) {
+  let openedHere = false;
+  let claimedInterface = null;
+  try {
+    if (!device.opened) {
+      await device.open();
+      openedHere = true;
+    }
+    if (device.configuration === null) await device.selectConfiguration(1);
+    const cfg = device.configuration;
+    let ifaceIndex = 0, epOut = null;
+    for (let i = 0; i < cfg.interfaces.length; i++) {
+      const iface = cfg.interfaces[i];
+      for (const alt of iface.alternates) {
+        const outEp = alt.endpoints.find((e) => e.direction === "out");
+        if (outEp) {
+          ifaceIndex = iface.interfaceNumber;
+          epOut = outEp;
+          break;
+        }
+      }
+      if (epOut) break;
+    }
+    if (!epOut) throw new Error("Printer USB tidak punya endpoint OUT");
+    await device.claimInterface(ifaceIndex);
+    claimedInterface = ifaceIndex;
+    const CHUNK = 512;
+    for (let i = 0; i < bytesData.length; i += CHUNK) {
+      await device.transferOut(epOut.endpointNumber, bytesData.slice(i, i + CHUNK));
+    }
+    return true;
+  } catch (error) {
+    throw usbAccessError(error);
+  } finally {
+    try {
+      if (claimedInterface !== null && device.opened) {
+        await device.releaseInterface(claimedInterface);
+      }
+    } finally {
+      if (openedHere && device.opened) {
+        await device.close();
+      }
+    }
+  }
+}
+
+let usbPrintQueue = Promise.resolve();
+
+async function sendRawNow(bytesData) {
   if (!isWebUsbAvailable()) throw new Error("Web USB tidak tersedia di browser ini");
   let device = await findKnownDevice();
   if (!device) device = await pickPrinter();
-  const epOut = await ensureConfigured(device);
-  const CHUNK = 512;
-  for (let i = 0; i < bytesData.length; i += CHUNK) {
-    await device.transferOut(epOut, bytesData.slice(i, i + CHUNK));
-  }
-  return true;
+  return sendToDevice(device, bytesData);
+}
+
+export function sendRaw(bytesData) {
+  const job = usbPrintQueue.then(() => sendRawNow(bytesData));
+  usbPrintQueue = job.catch(() => undefined);
+  return job;
 }
 
 /** =====================================================================

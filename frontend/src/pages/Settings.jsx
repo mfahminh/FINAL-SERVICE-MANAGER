@@ -336,7 +336,7 @@ export default function Settings() {
                 )}
               </div>
               <div className="text-[11px] text-muted-foreground">
-                💡 <b>Tips</b>: Kalau muncul "no device", pastikan driver <b>USB Printing Support</b> aktif di Device Manager, atau install driver generic (Zadig di Windows) untuk expose USB endpoint ke browser.
+                💡 <b>Tips</b>: Jika muncul "Access denied", tutup aplikasi lain yang memakai printer, cabut-pasang kabel USB, lalu pilih ulang printer. Jika tetap gagal, driver printer mungkin tidak mendukung WebUSB; gunakan Cetak Biasa atau driver USB yang kompatibel. Untuk "no device", periksa koneksi dan driver di Device Manager.
               </div>
             </div>
           )}
