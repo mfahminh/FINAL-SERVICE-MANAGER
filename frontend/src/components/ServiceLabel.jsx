@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import PrintStyle from "@/components/PrintStyle";
 import { useBranding } from "@/context/BrandingContext";
-import { PUBLIC_APP_URL } from "@/lib/api";
+import { fmtIDR, PUBLIC_APP_URL } from "@/lib/api";
 import { getPrintoutConfig } from "@/lib/printoutSettings";
 import { PrintoutFooter, PrintoutHeader } from "@/components/PrintoutHeader";
 import { sendRaw, buildServiceLabel } from "@/lib/escpos";
@@ -48,6 +48,7 @@ export default function ServiceLabel({ service, shopName = "Service HP", trackin
           {printConfig.showDevice && <div>{service.brand} {service.model}</div>}
           {printConfig.showImei && <div>IMEI: ****{imeiTail}</div>}
           {printConfig.showDate && <div>Masuk: {new Date(service.created_at).toLocaleDateString("id-ID")}</div>}
+          {printConfig.showDp && Number(service.dp) > 0 && <div>DP: <b>{fmtIDR(service.dp)}</b></div>}
           {printConfig.showTechnician && service.assigned_technician_name && <div>Teknisi: {service.assigned_technician_name}</div>}
           {printConfig.showStatus && <div className="border-t border-zinc-300 mt-1 pt-1">Status: <b>{service.status}</b></div>}
         </div>

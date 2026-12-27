@@ -271,6 +271,7 @@ export async function buildServiceIntakeReceipt(svc, settings, trackUrl) {
     config.showImei && svc.imei1 ? kv("IMEI", svc.imei1, w) : new Uint8Array(),
     config.showComplaint ? txt("Keluhan:\n" + (svc.complaint || "-") + "\n") : new Uint8Array(),
     config.showEstimate ? kv("Estimasi", fmtRp(svc.estimated_cost), w) : new Uint8Array(),
+    config.showDp && Number(svc.dp) > 0 ? kv("DP dibayar", fmtRp(svc.dp), w) : new Uint8Array(),
     separator("-", w),
   ];
   if (config.showQr) chunks.push(align(1), qrCode(trackUrl, 6), txt("Scan untuk cek status\n"), txt(trackUrl + "\n"));
@@ -294,6 +295,7 @@ export async function buildServiceLabel(svc, settings, trackUrl) {
     config.showDevice ? kv("Dev", (svc.brand || "") + " " + (svc.model || ""), w) : new Uint8Array(),
     config.showImei && svc.imei1 ? kv("IMEI", "****" + svc.imei1.slice(-4), w) : new Uint8Array(),
     config.showDate ? kv("Masuk", fmtDate(svc.created_at), w) : new Uint8Array(),
+    config.showDp && Number(svc.dp) > 0 ? kv("DP", fmtRp(svc.dp), w) : new Uint8Array(),
     config.showTechnician && svc.assigned_technician_name ? kv("Teknisi", svc.assigned_technician_name, w) : new Uint8Array(),
     config.showStatus ? kv("Status", svc.status || "-", w) : new Uint8Array(),
     separator("-", w),

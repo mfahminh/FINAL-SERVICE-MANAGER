@@ -6,7 +6,7 @@ export const PRINTOUT_TYPES = {
       ["showLogo", "Logo toko"], ["showShopName", "Nama toko"], ["showAddress", "Alamat toko"],
       ["showPhone", "Nomor telepon / WhatsApp"], ["showCustomer", "Nama pelanggan dan nomor HP"],
       ["showDevice", "Merek dan model perangkat"], ["showImei", "IMEI"], ["showComplaint", "Keluhan pelanggan"],
-      ["showEstimate", "Estimasi biaya"], ["showQr", "QR code tracking"], ["showFooter", "Footer"],
+      ["showEstimate", "Estimasi biaya"], ["showDp", "DP dibayarkan"], ["showQr", "QR code tracking"], ["showFooter", "Footer"],
     ],
   },
   service_final: {
@@ -38,7 +38,7 @@ export const PRINTOUT_TYPES = {
       ["showPhone", "Nomor telepon / WhatsApp"], ["showCustomer", "Nama pelanggan"],
       ["showDevice", "Merek dan model perangkat"], ["showImei", "Empat digit terakhir IMEI"],
       ["showDate", "Tanggal masuk"], ["showTechnician", "Teknisi"], ["showStatus", "Status service"],
-      ["showQr", "QR code tracking"], ["showBarcode", "Barcode nomor service"], ["showFooter", "Footer"],
+      ["showDp", "DP dibayarkan"], ["showQr", "QR code tracking"], ["showBarcode", "Barcode nomor service"], ["showFooter", "Footer"],
     ],
   },
   pos_sale: {
