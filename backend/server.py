@@ -991,6 +991,14 @@ async def list_payments(user: dict = Depends(get_current_user)):
     items = await db.payments.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
     return items
 
+async def recalculate_service_total_paid(service_id: str):
+    totals = await db.payments.aggregate([
+        {"$match": {"service_id": service_id}},
+        {"$group": {"_id": None, "total": {"$sum": "$amount"}}},
+    ]).to_list(length=1)
+    total_paid = totals[0]["total"] if totals else 0
+    await db.services.update_one({"id": service_id}, {"$set": {"total_paid": total_paid}})
+
 @api.post("/payments")
 async def create_payment(data: PaymentIn, user: dict = Depends(require_roles("kasir", "admin", "owner"))):
     s = await db.services.find_one({"id": data.service_id})
@@ -1057,7 +1065,6 @@ async def update_payment_amount(
         raise HTTPException(404, "Service pembayaran tidak ditemukan")
 
     old_amount = payment.get("amount", 0) or 0
-    delta = data.amount - old_amount
     updated_at = now_iso()
     result = await db.payments.update_one(
         {"id": payment_id, "amount": old_amount},
@@ -1071,7 +1078,7 @@ async def update_payment_amount(
     if result.matched_count == 0:
         raise HTTPException(409, "Pembayaran berubah. Muat ulang sebelum mencoba lagi")
 
-    await db.services.update_one({"id": service["id"]}, {"$inc": {"total_paid": delta}})
+    await recalculate_service_total_paid(service["id"])
     await audit(
         user,
         "payment_amount_update",

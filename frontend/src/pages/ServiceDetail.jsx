@@ -359,6 +359,7 @@ export default function ServiceDetail() {
                 {intakePrint.showImei && svc.imei1 && <div className="text-xs">IMEI: {svc.imei1}</div>}
                 {intakePrint.showComplaint && <div className="text-xs mt-2">Keluhan: {svc.complaint}</div>}
                 {intakePrint.showEstimate && <div className="text-xs mt-2">Estimasi: {fmtIDR(svc.estimated_cost)}</div>}
+                {intakePrint.showDp && Number(svc.dp) > 0 && <div className="text-xs mt-1">DP dibayarkan: {fmtIDR(svc.dp)}</div>}
                 {intakePrint.showQr && <div className="text-[10px] text-zinc-500 mt-3">Scan untuk tracking status</div>}
                 <PrintoutFooter settings={settings} type="service_intake" fallback="Terima kasih telah menggunakan layanan kami." />
               </div>
